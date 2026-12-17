@@ -36,6 +36,16 @@
       </div>
     </div>
   </header>
+  <nav class="profile-bar" aria-label="Настройки профиля">
+    <div>
+      <button type="button" id="back-to-cabinet" aria-label="В кабинет"><b>SC</b> Space Cadence</button>
+      <a href="#profile-editor" aria-current="location">Профиль</a>
+      <a href="#profile-form">Личные данные</a>
+      <a href="#payment-settings">Реквизиты</a>
+      <a href="#recovery-settings">Доступ</a>
+      <button type="button" id="profile-return">← В кабинет</button>
+    </div>
+  </nav>
   <main>
     <div class="row heading" id="cabinet-heading">
       <div>
@@ -102,8 +112,12 @@
         <img id="profile-preview" alt="Предпросмотр фото" hidden>
         <span id="profile-monogram" aria-hidden="true"></span>
         <div><h2 id="profile-name"></h2><p id="profile-role"></p></div>
-        <button type="button" id="back-to-cabinet">В кабинет</button>
       </div>
+      <header class="profile-intro">
+        <h1 id="profile-title"></h1>
+        <p id="profile-caption"></p>
+        <span id="profile-subject" hidden></span>
+      </header>
       <form id="profile-form">
         <h3>Личные данные</h3>
         <label>Имя <input name="firstName" required maxlength="70" autocomplete="given-name"></label>

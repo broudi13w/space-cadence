@@ -79,6 +79,10 @@ function showOwner() {
 }
 
 function openProfile(open) {
+  if (open) {
+    window.scrollTo(0, 0);
+    markProfileSection('profile-editor');
+  }
   byId('profile-editor').hidden = !open;
   byId('edit-profile').setAttribute('aria-expanded', String(open));
   byId('recovery-settings').hidden = !browserSite;
@@ -111,6 +115,11 @@ function refreshProfileCover() {
   const last = fields.lastName.value.trim();
   const fullName = [first, fields.patronymic.value.trim(), last].filter(Boolean).join(' ');
   byId('profile-name').textContent = fullName || 'Мой профиль';
+  byId('profile-title').textContent = byId('profile-name').textContent;
+  byId('profile-caption').textContent = byId('page-title').textContent;
+  const subject = byId('profile-subject');
+  subject.textContent = fields.subject.value.trim();
+  subject.hidden = !subject.textContent || byId('subject-label').hidden;
   byId('profile-monogram').textContent = initials(first + ' ' + last, 'У');
   byId('profile-role').textContent = [byId('page-title').textContent, fields.subject.value.trim()].filter(Boolean).join(' · ');
 }
@@ -1563,6 +1572,26 @@ byId('edit-profile').onclick = () => {
 };
 byId('close-profile').onclick = () => openProfile(false);
 byId('back-to-cabinet').onclick = () => openProfile(false);
+byId('profile-return').onclick = () => openProfile(false);
+const profileLinks = document.querySelectorAll('.profile-bar a');
+function markProfileSection(id) {
+  for (const link of profileLinks) {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+for (const link of profileLinks) {
+  link.onclick = event => {
+    event.preventDefault();
+    const section = byId(link.hash.slice(1));
+    if (section.hidden) return;
+    if (section.tagName === 'DETAILS') section.open = true;
+    markProfileSection(section.id);
+    section.tabIndex = -1;
+    section.focus({preventScroll: true});
+    section.scrollIntoView({block: 'start'});
+  };
+}
 function updateTransfer(form) {
   const method = form.elements.transfer.value;
   byId('phone-label').hidden = method !== 'sbp';
