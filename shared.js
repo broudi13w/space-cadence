@@ -1573,6 +1573,7 @@ byId('edit-profile').onclick = () => {
 byId('close-profile').onclick = () => openProfile(false);
 byId('back-to-cabinet').onclick = () => openProfile(false);
 byId('profile-return').onclick = () => openProfile(false);
+byId('profile-logout').onclick = () => byId('sign-out').click();
 const profileLinks = document.querySelectorAll('.profile-bar a');
 function markProfileSection(id) {
   for (const link of profileLinks) {

@@ -1,10 +1,10 @@
-# Space Cadence · 1.1.1
+# Space Cadence · 1.1.2
 
 [Русский](README.md) · **English**
 
 Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.
 
-[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.1](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.1)
+[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.2](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.2)
 
 ## Dashboard guide
 
@@ -16,7 +16,7 @@ Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day w
 | **Chat** | Discuss lessons in a private tutor–student conversation. Students can submit a homework photo, and tutors can open the review from its message card. |
 | **Lesson summaries** | Once attendance is recorded, add what was covered and what to check next. The tutor and linked parent can view the summary and the separate parent comment. |
 | **Lesson payments** | Manually track prepaid and remaining lessons. With one or fewer lessons left, students and parents see a renewal reminder and transfer details. Payment takes place outside the site. |
-| **Profile** | Jump to personal details from the dark navigation bar. Preview your photo and name before saving. On mobile the preview sits above the form. Tutors can also enter their subject and transfer details, such as a phone number for Russia’s Faster Payments System or a bank card number. The demo uses a sample bank. |
+| **Profile** | Use the top bar to open personal details or sign out in the server edition. Preview your photo and name before saving. On mobile the preview sits above the form. Tutors can also enter their subject and transfer details, such as a phone number for Russia’s Faster Payments System or a bank card number. The demo uses a sample bank. |
 | **Notifications** | Follow updates on lessons, homework reviews, and package renewals. |
 
 ## Try a complete workflow

@@ -698,3 +698,9 @@ body:has(#recovery-settings[hidden]) a[href="#recovery-settings"] { display:none
   #profile-return { font-size:12px }
 }
 #back-to-cabinet { background:transparent }
+body:has(#sign-out[hidden]) #profile-logout { display:none }
+@media(max-width:560px) {
+  #profile-logout { font-size:12px }
+  .profile-bar > div:has(#profile-logout) { row-gap:0 }
+  body:has(#sign-out:not([hidden])) #back-to-cabinet { font-size:14px; gap:4px }
+}
