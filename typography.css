@@ -1,0 +1,20 @@
+@font-face {
+  font-family: Archivo Wordmark;
+  src: url("archivo-wordmark.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url("manrope.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --ui-font: Manrope, Arial, sans-serif;
+  --brand-font: Georgia, serif;
+}

@@ -1,0 +1,119 @@
+.welcome-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  font-size: 14px;
+  font-weight: 720;
+  text-underline-offset: .24em;
+}
+.welcome main { padding-block-start: 0; }
+.welcome-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .61fr);
+  align-items: end;
+  gap: clamp(24px, 4vw, 58px);
+  padding-block: clamp(42px, 6.5vw, 90px) clamp(39px, 7vw, 93px);
+}
+.welcome-intro { min-width: 0; }
+.welcome-hero h1 {
+  font-size: clamp(36px, 5.3vw, 75px);
+  font-weight: 800;
+  line-height: .96;
+  text-wrap: balance;
+}
+.welcome-word {
+  display: block;
+  width: 82%;
+  margin-block-end: .12em;
+  color: var(--cobalt);
+  font-size: clamp(73px, 12.6vw, 174px);
+  letter-spacing: -.065em;
+  transform: scaleX(1.18);
+  transform-origin: left center;
+}
+.welcome-intro p {
+  max-width: 35ch;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: clamp(16px, 1.65vw, 21px);
+}
+.welcome-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  max-width: 100%;
+  padding: 11px 20px;
+  border: 1px solid var(--cobalt);
+  border-radius: 9px;
+  background: var(--cobalt);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.welcome-action:hover { background: var(--focus); border-color: var(--focus); }
+.welcome-star { display: inline-block; position: relative; }
+.welcome-star::after {
+  content: "";
+  position: absolute;
+  left: 55%;
+  bottom: 37.5%;
+  transform: translate(-50%, 50%);
+  width: .17em;
+  height: .17em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+.welcome-features { padding: clamp(27px, 4vw, 56px) 0 clamp(32px, 5.5vw, 76px); border-block-start: 1px solid var(--line); }
+.welcome :is(.welcome-features, .welcome-roles) h2 {
+  margin: 0;
+  font-size: clamp(26px, 3.3vw, 44px);
+  overflow-wrap: anywhere;
+}
+.welcome-feature-list, .welcome-roles dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 56px);
+  margin: clamp(19px, 3vw, 34px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome-feature-list h3, .welcome-roles dt {
+  margin: 0 0 6px;
+  font-size: clamp(17px, 2vw, 24px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.welcome-feature-list p, .welcome-roles dd { max-width: 34ch; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.welcome-roles {
+  padding: clamp(20px, 4vw, 52px);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.welcome-roles .welcome-action {
+  margin-block-start: clamp(19px, 3vw, 32px);
+  background: transparent;
+  color: var(--cobalt);
+}
+.welcome-roles .welcome-action:hover { background: var(--cobalt); color: #fff; }
+[dir="rtl"] .welcome-word { transform-origin: right center; }
+@media (max-width: 780px) {
+  .welcome-hero { display: block; padding-block: 36px 38px; }
+  .welcome-hero h1 { font-size: clamp(32px, 7vw, 55px); }
+  .welcome-word { font-size: clamp(61px, 13.2vw, 105px); }
+  .welcome-intro p { margin-block-start: 22px; }
+}
+@media (max-width: 660px) {
+  .welcome-feature-list, .welcome-roles dl { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 360px) {
+  .welcome-link { font-size: 13px; }
+  .welcome-hero { padding-block-start: 29px; }
+}
+@media (forced-colors: active) {
+  .welcome-action { border-color: ButtonText; }
+}

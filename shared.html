@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>Общее расписание</title>
+  <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="shared.css">
+  <script defer src="profile-photo.js"></script>
+  <script defer src="schedule-preview.js"></script>
+  <script defer src="shared.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#page-title">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-wordmark" lang="en">Space Cadence</span>
+      </a>
+      <label id="preview-tools" class="preview-tools" hidden><span>Демо-кабинет</span>
+        <select id="preview-role">
+          <option value="tutor">Репетитор</option>
+          <option value="student">Ученик</option>
+          <option value="parent">Родитель</option>
+        </select>
+      </label>
+      <div class="masthead-actions" role="group" aria-label="Действия кабинета">
+        <button type="button" id="show-activity" aria-expanded="false" aria-controls="activity" hidden>
+          <span class="activity-bell" aria-hidden="true"></span> Уведомления <span id="activity-badge" hidden></span>
+        </button>
+        <button type="button" id="edit-profile" aria-controls="profile-editor" aria-expanded="false" hidden>Профиль</button>
+        <button type="button" id="sign-out" hidden>Выйти</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="row heading" id="cabinet-heading">
+      <div>
+        <p id="owner" class="row" hidden><img id="avatar" alt="" hidden><span id="owner-initials" aria-hidden="true"></span><span id="owner-name"></span></p>
+        <h1 id="page-title">Общее расписание</h1>
+      </div>
+    </div>
+    <p id="preview-notice" hidden>Демо. Изменения сбросятся при перезагрузке.</p>
+    <p id="feedback" role="status">Подключаем расписание…</p>
+    <section class="card site-access" id="site-access" hidden aria-labelledby="access-title">
+      <h1 id="access-title">Вход в кабинет</h1>
+      <div class="row sections" aria-label="Доступ к кабинету">
+        <button type="button" id="open-sign-in" aria-controls="sign-in-form" aria-pressed="true">Войти</button>
+        <button type="button" id="open-sign-up" aria-controls="sign-up-form" aria-pressed="false">Принять приглашение</button>
+        <button type="button" id="open-recovery" aria-controls="recovery-reset-form" aria-pressed="false">Забыл пароль</button>
+      </div>
+      <form id="sign-in-form">
+        <label>Логин <input name="login" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label>Пароль <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+        <button type="submit" class="primary">Войти в кабинет</button>
+      </form>
+      <form id="recovery-reset-form" hidden>
+        <label>Логин <input name="login" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label>Сохранённый код восстановления <input name="code" required minlength="43" maxlength="43" autocomplete="off" spellcheck="false"></label>
+        <label>Новый пароль <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <button type="submit" class="primary">Установить новый пароль</button>
+      </form>
+      <div id="recovery-reset-result" class="recovery-result" hidden>
+        <h3>Пароль обновлён</h3>
+        <p>Сохрани новый код восстановления. Старый код больше не действует.</p>
+        <label>Новый код восстановления <input id="reset-recovery-code" readonly autocomplete="off" spellcheck="false"></label>
+        <div class="row">
+          <button type="button" id="copy-reset-recovery">Скопировать код</button>
+          <button type="button" id="recovery-done" class="primary">Перейти ко входу</button>
+        </div>
+      </div>
+      <form id="sign-up-form" hidden>
+        <label>Код приглашения <input name="code" required minlength="32" maxlength="64" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="signup-invite-check">Проверить код</button>
+        <p id="signup-invite-name" aria-live="polite"></p>
+        <div id="signup-details" hidden>
+          <label>Имя <input name="first_name" required maxlength="70" autocomplete="given-name" disabled></label>
+          <label>Фамилия <input name="last_name" required maxlength="70" autocomplete="family-name" disabled></label>
+          <label>Логин <input name="login" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false" aria-describedby="login-note" disabled></label>
+          <p id="login-note">Используй латинские буквы и цифры.</p>
+          <label>Пароль <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-note" disabled></label>
+          <p id="password-note">От 12 символов.</p>
+          <button type="submit" class="primary">Создать аккаунт</button>
+        </div>
+      </form>
+    </section>
+    <section class="card activity" id="activity" aria-labelledby="activity-title" hidden>
+      <div class="row schedule-heading">
+        <h2 id="activity-title">Уведомления</h2>
+        <div class="row">
+          <button type="button" id="mark-activity" hidden>Отметить прочитанными</button>
+          <button type="button" id="close-activity">Закрыть</button>
+        </div>
+      </div>
+      <ul id="activity-list"></ul>
+    </section>
+    <section class="card" id="profile-editor" hidden>
+      <div class="profile-cover">
+        <img id="profile-preview" alt="Предпросмотр фото" hidden>
+        <span id="profile-monogram" aria-hidden="true"></span>
+        <div><h2 id="profile-name"></h2><p id="profile-role"></p></div>
+        <button type="button" id="back-to-cabinet">В кабинет</button>
+      </div>
+      <form id="profile-form">
+        <h3>Личные данные</h3>
+        <label>Имя <input name="firstName" required maxlength="70" autocomplete="given-name"></label>
+        <label>Фамилия <input name="lastName" required maxlength="70" autocomplete="family-name"></label>
+        <label>Отчество (если есть) <input name="patronymic" maxlength="70" autocomplete="additional-name"></label>
+        <label id="subject-label">Предмет <input name="subject" list="subjects" maxlength="80" placeholder="Выбери или впиши свой"></label>
+        <datalist id="subjects"><option>Математика</option><option>Русский язык</option><option>Английский язык</option><option>Биология</option><option>Химия</option><option>Физика</option><option>Информатика</option></datalist>
+        <label>Фото <input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <p id="photo-feedback" role="status"></p>
+        <div class="row">
+          <button class="primary">Сохранить профиль</button>
+          <button type="button" id="close-profile">Отмена</button>
+        </div>
+      </form>
+      <form id="payment-settings" hidden>
+        <h3>Реквизиты для оплаты</h3>
+        <label>Способ перевода <select name="transfer"><option value="sbp">СБП</option><option value="card">Карта</option><option value="other">Другой способ</option></select></label>
+        <label id="phone-label">Телефон для СБП <input name="phone" type="tel" placeholder="+7 900 000 00 00" maxlength="22"></label>
+        <label id="card-label" hidden>Номер карты <input name="cardNumber" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="0000 0000 0000 0000"></label>
+        <label id="bank-label">Банк <select name="bank"><option>Демобанк</option></select></label>
+        <label id="other-label" hidden>Как перевести оплату <textarea name="details" maxlength="500" rows="3"></textarea></label>
+        <p id="transfer-status" role="status"></p>
+        <p>Ученик и родитель увидят эти данные, когда в пакете останется одно занятие или меньше.</p>
+        <button type="submit">Сохранить реквизиты</button>
+      </form>
+      <details class="recovery-settings" id="recovery-settings" hidden>
+        <summary>Код для восстановления доступа</summary>
+        <form id="recovery-code-form">
+          <p>Сохрани код отдельно. Он понадобится, если забудешь пароль. Новый код заменяет прежний.</p>
+          <label>Текущий пароль <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+          <button type="submit">Создать код</button>
+        </form>
+        <div id="recovery-code-result" class="recovery-result" hidden>
+          <label>Код восстановления <input id="profile-recovery-code" readonly autocomplete="off" spellcheck="false"></label>
+          <button type="button" id="copy-profile-recovery">Скопировать код</button>
+        </div>
+      </details>
+    </section>
+    <div id="workspace" hidden>
+      <nav class="row sections" id="cabinet-tabs" aria-label="Разделы кабинета" hidden>
+        <button type="button" id="show-schedule" aria-controls="schedule" aria-pressed="true">Расписание</button>
+        <button type="button" id="show-overview" aria-controls="overview" aria-pressed="false">Обзор</button>
+        <button type="button" id="show-assignments" aria-label="Домашние задания" aria-controls="assignments" aria-pressed="false"><span class="wide-label">Домашние задания</span><span class="short-label">Задания</span></button>
+        <button type="button" id="show-package" aria-label="Оплата занятий" aria-controls="package" aria-pressed="false"><span class="wide-label">Оплата занятий</span><span class="short-label">Оплата</span></button>
+        <button type="button" id="show-chat" aria-controls="chat" aria-pressed="false" hidden>Чат</button>
+      </nav>
+      <section class="card roster" aria-labelledby="people-title">
+        <h2 id="people-title">Ученики и репетиторы</h2>
+        <p id="current-person" hidden></p>
+        <label id="pupil-picker" hidden>Выбрать расписание <select id="pupils"></select></label>
+        <details id="students" open hidden>
+          <summary id="choose-student"><span id="current-student">Выбрать ученика</span><span class="roster-collapse">Свернуть список</span></summary>
+          <label id="student-search" hidden>Поиск ученика
+            <input id="student-query" type="search" maxlength="140" autocomplete="off" placeholder="Имя или фамилия">
+          </label>
+          <div id="student-rows"></div>
+          <p id="students-not-found" role="status" hidden>Ученики не найдены.</p>
+        </details>
+        <p id="empty">Добавь ученика или прими приглашение, чтобы открыть расписание.</p>
+        <div class="row">
+          <button type="button" class="primary" id="invite-student">Пригласить ученика</button>
+          <button type="button" id="invite-parent" hidden>Добавить родителя</button>
+          <button type="button" id="allow-notifications" hidden>Разрешить уведомления</button>
+        </div>
+        <div id="share" hidden>
+          <label><span id="share-label">Код приглашения</span> <input id="share-value" readonly></label>
+          <button type="button" id="copy-invite">Скопировать</button>
+          <p>Передай приглашение лично. Оно действует три дня и подходит для одного аккаунта.</p>
+        </div>
+        <details id="accept-box">
+          <summary>Есть приглашение?</summary>
+          <form id="accept">
+            <label>Код приглашения <input name="code" required minlength="32" maxlength="32" autocomplete="off" spellcheck="false"></label>
+            <p id="invite-preview" aria-live="polite"></p>
+            <button id="accept-invite">Проверить приглашение</button>
+          </form>
+        </details>
+      </section>
+      <div id="cabinet-content" hidden>
+      <section class="schedule" id="schedule" aria-labelledby="schedule-section-title">
+        <div class="row schedule-heading">
+          <h2 id="schedule-section-title">Занятия</h2>
+          <div class="row">
+            <button type="button" id="jump-to-booking" class="primary" aria-controls="booking" aria-expanded="false" hidden><span aria-hidden="true">+</span> Новое занятие</button>
+            <button type="button" id="refresh">Обновить</button>
+          </div>
+        </div>
+        <div class="schedule-layout">
+        <form id="booking" class="card booking" aria-labelledby="booking-title" hidden>
+          <div class="row booking-heading">
+            <h3 id="booking-title">Назначить занятие</h3>
+            <button type="button" id="close-booking" aria-label="Закрыть календарь">×</button>
+          </div>
+          <p id="booking-student"></p>
+          <div class="row calendar-navigation">
+            <button type="button" id="previous" aria-label="Предыдущий месяц">‹</button>
+            <strong id="month" aria-live="polite"></strong>
+            <button type="button" id="next" aria-label="Следующий месяц">›</button>
+          </div>
+          <div id="calendar" role="group" aria-label="День занятия"></div>
+          <p id="calendar-load-key" hidden>Точка отмечает дни с занятиями.</p>
+          <div id="time-options" hidden>
+            <h4 id="selected-date"></h4>
+            <div class="day-agenda" id="day-agenda" hidden>
+              <p>Другие занятия в этот день</p>
+              <ul id="day-bookings"></ul>
+            </div>
+            <div class="row" id="hours" role="group" aria-label="Варианты времени"></div>
+            <label>Время занятия <input type="time" name="time" required></label>
+            <p id="booking-conflict" role="status" hidden></p>
+            <div class="row">
+              <button class="primary" id="save-lesson">Назначить занятие</button>
+              <button type="button" id="cancel-move" hidden>Отмена</button>
+            </div>
+          </div>
+        </form>
+        <div class="agenda">
+        <details id="weekly" hidden>
+          <summary>Занятия всех учеников на неделе</summary>
+          <p id="week-range" class="week-range" aria-live="polite"></p>
+          <div class="row sections" aria-label="Выбрать неделю">
+            <button type="button" id="current-week" aria-pressed="true" aria-controls="week-lessons">Эта неделя</button>
+            <button type="button" id="next-week" aria-pressed="false" aria-controls="week-lessons">Следующая неделя</button>
+          </div>
+          <ul id="week-lessons"></ul>
+        </details>
+        <ul id="lessons"></ul>
+        <details id="history" hidden>
+          <summary>Прошедшие занятия</summary>
+          <ul id="past-lessons"></ul>
+        </details>
+        </div>
+        </div>
+      </section>
+      <section id="overview" aria-labelledby="overview-title" hidden>
+        <div class="row schedule-heading">
+          <div>
+            <h2 id="overview-title">Обзор</h2>
+            <p id="overview-person"></p>
+          </div>
+          <button type="button" id="refresh-overview">Обновить</button>
+        </div>
+        <div id="overview-content" hidden>
+          <div id="latest-report"></div>
+          <details id="attendance-summary" hidden>
+            <summary>Посещаемость всех учеников за 30 дней</summary>
+            <div id="attendance-rows"></div>
+          </details>
+          <div class="card overview-next">
+            <div>
+              <h3>Ближайшее занятие</h3>
+              <p id="overview-next-time"></p>
+              <p id="overview-moves" hidden></p>
+            </div>
+            <button type="button" id="overview-schedule">Открыть расписание</button>
+          </div>
+          <section class="card overview-priorities" id="overview-priorities" aria-labelledby="priorities-title" hidden>
+            <div class="row schedule-heading">
+              <h3 id="priorities-title">Дела по ученикам</h3>
+              <p id="priorities-count">Все ученики</p>
+            </div>
+            <ul id="priority-list"></ul>
+          </section>
+          <div class="overview-grid">
+            <section class="card overview-card" aria-labelledby="overview-attendance-title">
+              <h3 id="overview-attendance-title">Посещаемость</h3>
+              <p class="overview-period">За последние 30 дней</p>
+              <dl class="overview-counts">
+                <div><dt>Посещено</dt><dd id="overview-present"></dd></div>
+                <div><dt>Пропущено</dt><dd id="overview-missed"></dd></div>
+                <div id="overview-unmarked-row"><dt>Без отметки</dt><dd id="overview-unmarked"></dd></div>
+              </dl>
+              <button type="button" id="overview-history">Открыть историю</button>
+            </section>
+            <section class="card overview-card" aria-labelledby="overview-work-title">
+              <h3 id="overview-work-title">Задания</h3>
+              <dl class="overview-counts">
+                <div><dt>К сдаче</dt><dd id="overview-unsubmitted"></dd></div>
+                <div><dt>На проверке</dt><dd id="overview-unreviewed"></dd></div>
+                <div><dt>На доработке</dt><dd id="overview-returned"></dd></div>
+              </dl>
+              <button type="button" id="overview-work">Открыть задания</button>
+            </section>
+            <section class="card overview-card" aria-labelledby="overview-package-title">
+              <h3 id="overview-package-title">Пакет занятий</h3>
+              <p id="overview-package-summary"></p>
+              <p id="overview-renewal" hidden>Пора продлить занятия</p>
+              <button type="button" id="overview-package">Открыть оплату</button>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="assignments" aria-labelledby="assignments-title" hidden>
+        <div class="row schedule-heading">
+          <h2 id="assignments-title">Домашние задания</h2>
+          <button type="button" id="refresh-assignments">Обновить</button>
+        </div>
+        <div class="assignments-layout">
+          <ul id="assignment-list"></ul>
+          <form id="assignment-form" class="card" hidden>
+            <h3>Выдать задание</h3>
+            <label>Название <input name="title" required maxlength="100"></label>
+            <label>Что сделать <textarea name="instructions" maxlength="600" rows="4"></textarea></label>
+            <button type="submit" class="primary">Выдать задание</button>
+          </form>
+        </div>
+      </section>
+      <section id="package" aria-labelledby="package-title" hidden>
+        <div class="row schedule-heading">
+          <h2 id="package-title">Оплата занятий</h2>
+          <button type="button" id="refresh-package">Обновить</button>
+        </div>
+        <div class="assignments-layout">
+          <div class="card">
+            <p id="package-empty">Пакет занятий пока не указан.</p>
+            <div id="package-summary" hidden>
+              <dl class="package-counts">
+                <div><dt>Оплачено занятий</dt><dd id="package-paid"></dd></div>
+                <div><dt>Осталось занятий</dt><dd id="package-left"></dd></div>
+              </dl>
+              <div class="renewal" id="package-renewal" hidden>
+                <h3>Пора продлить занятия</h3>
+                <p id="package-tutor"></p>
+                <p id="package-payment-details"></p>
+              </div>
+            </div>
+          </div>
+          <form id="package-form" class="card" hidden>
+            <h3>Обновить пакет</h3>
+            <label>Сколько оплачено <input type="number" name="paid" required min="1" max="999" step="1"></label>
+            <label>Сколько осталось <input type="number" name="remaining" required min="0" max="999" step="1"></label>
+            <button type="submit" class="primary">Сохранить пакет</button>
+          </form>
+        </div>
+      </section>
+      <section id="chat" aria-labelledby="chat-title" hidden>
+        <div class="row schedule-heading">
+          <div class="chat-peer-heading">
+            <span id="chat-peer-initials" aria-hidden="true"></span>
+            <div>
+              <h2 id="chat-title">Чат</h2>
+              <p id="chat-peer"></p>
+            </div>
+          </div>
+          <button type="button" id="refresh-chat">Обновить</button>
+        </div>
+        <button type="button" id="chat-older" hidden>Загрузить предыдущие сообщения</button>
+        <div id="chat-log" role="log" aria-label="Переписка" tabindex="0">
+          <p id="chat-empty" hidden>Сообщений пока нет.</p>
+          <ol id="chat-messages"></ol>
+        </div>
+        <button type="button" id="chat-homework-toggle" aria-controls="chat-homework" aria-expanded="false" hidden><span aria-hidden="true">＋</span> Сдать домашку</button>
+        <form id="chat-homework" aria-label="Сдать домашку в чат" hidden>
+          <label for="chat-assignment">Задание</label>
+          <select id="chat-assignment" name="assignment" required></select>
+          <label for="chat-photo">Фото работы</label>
+          <input id="chat-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" required>
+          <img id="chat-photo-preview" alt="Предпросмотр фото работы" hidden>
+          <div class="row">
+            <button type="submit" class="primary" id="chat-homework-send" disabled>Отправить работу</button>
+            <button type="button" id="chat-homework-close">Закрыть</button>
+          </div>
+          <p id="chat-homework-status" role="status"></p>
+        </form>
+        <form id="chat-form">
+          <div class="chat-compose">
+            <textarea id="chat-text" name="text" rows="2" maxlength="1000" aria-label="Сообщение" placeholder="Напиши сообщение" required></textarea>
+            <button type="submit" class="primary" id="chat-send">Отправить</button>
+          </div>
+          <p id="chat-status" role="status"></p>
+        </form>
+      </section>
+      </div>
+    </div>
+    <div class="footer-link" id="demo-links">
+      <a href="shared.html">Открыть демо без аккаунта</a>
+      <details>
+        <summary>Предыдущая версия</summary>
+        <a href="index.html">Открыть прежнее демо</a>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
