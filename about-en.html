@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Cadence · 1.1</title>
+  <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+  <header class="masthead">
+    <nav class="shell masthead-inner">
+      <a class="brand" href="welcome.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-wordmark" lang="en">Space Cadence</span></a>
+      <div class="about-links"><a href="welcome.html">Home</a><a href="about.html" hreflang="ru">Русский</a></div>
+    </nav>
+  </header>
+  <main class="about-page">
+    <h1>Space Cadence · 1.1</h1>
+    <p>Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.</p>
+    <p><a href="https://broudi13w.github.io/space-cadence/">Open the demo</a> · <a href="https://github.com/broudi13w/space-cadence/releases/tag/v1.1.0">Release 1.1</a></p>
+    <h2>Dashboard guide</h2>
+    <table>
+    <tr><th scope="col">Section</th><th scope="col">What you can do</th></tr>
+    <tr><td><strong>Schedule</strong></td><td>Book a lesson, check booked dates, and view the week across students. Parents can confirm attendance, report an absence, or request a reschedule. Tutors record actual attendance in lesson history.</td></tr>
+    <tr><td><strong>Overview</strong></td><td>See the next lesson, homework status, and remaining prepaid lessons. Tutors can also see reschedule requests, work awaiting review, and a 30-day attendance summary.</td></tr>
+    <tr><td><strong>Homework</strong></td><td>Assign work, open a submitted photo, and accept the work or request a revision with feedback. Students can resubmit. Parents can see the status.</td></tr>
+    <tr><td><strong>Chat</strong></td><td>Discuss lessons in a private tutor–student conversation. Students can submit a homework photo, and tutors can open the review from its message card.</td></tr>
+    <tr><td><strong>Lesson summaries</strong></td><td>Once attendance is recorded, add what was covered and what to check next. The tutor and linked parent can view the summary and the separate parent comment.</td></tr>
+    <tr><td><strong>Lesson payments</strong></td><td>Manually track prepaid and remaining lessons. With one or fewer lessons left, students and parents see a renewal reminder and transfer details. Payment takes place outside the site.</td></tr>
+    <tr><td><strong>Profile</strong></td><td>Add a photo and personal details. Tutors can also enter their subject and transfer details, such as a phone number for Russia’s Faster Payments System or a bank card number. The demo uses a sample bank.</td></tr>
+    <tr><td><strong>Notifications</strong></td><td>Follow updates on lessons, homework reviews, and package renewals.</td></tr>
+    </table>
+    <h2>Try a complete workflow</h2>
+    <ol>
+    <li>Open the demo, select «Перейти в кабинет» (Open dashboard), and switch to the <strong>student</strong> role.</li>
+    <li>Open «Чат» (Chat), select «Сдать домашку» (Submit homework), and attach a sample photo to «Дроби» (Fractions).</li>
+    <li>In the same browser tab, switch to <strong>tutor</strong>, open Maria Volkova’s chat, and open the review from the submission card.</li>
+    <li>Switch to <strong>parent</strong> and open «Домашние задания» (Homework) to check the assignment status.</li>
+    </ol>
+    <p>The demo requires no registration, uses sample data, and resets when you reload. The demo interface is in Russian.</p>
+    <h2>Technology and project structure</h2>
+    <table>
+    <tr><th scope="col">Layer</th><th scope="col">Technology and purpose</th></tr>
+    <tr><td>Frontend</td><td>HTML, CSS, and JavaScript for the dashboard pages and browser workflows.</td></tr>
+    <tr><td>Backend</td><td>Python, FastAPI, and Uvicorn for the dashboard API, accounts, and invitations in the local server build.</td></tr>
+    <tr><td>Storage</td><td>SQLite for accounts, schedules, messages, submissions, and lesson summaries in server mode.</td></tr>
+    <tr><td>Telegram</td><td>aiogram for the bot and Telegram Mini App notifications.</td></tr>
+    <tr><td>Testing</td><td>Python unittest and Playwright for API, role-based access, and browser workflows.</td></tr>
+    <tr><td>Hosting</td><td>GitHub Pages serves the public demo from the website files.</td></tr>
+    </table>
+    <h2>Roadmap</h2>
+    <ul>
+    <li><strong>Pilot access.</strong> Deploy the backend with individual accounts, invitations, and a shared database. Test the complete workflow across devices.</li>
+    <li><strong>Telegram Mini App.</strong> Test real account access and delivery of lesson, message, and homework notifications.</li>
+    <li><strong>Payment tracking.</strong> Extend the bank list and validate the lesson package renewal workflow with tutors and parents.</li>
+    <li><strong>Student progress.</strong> Explore a history of topics and recommendations to help tutors prepare for the next lesson and parents follow progress.</li>
+    </ul>
+    <p>GitHub Pages hosts the public demo. The backend is developed separately and is part of the planned public rollout.</p>
+  </main>
+</body>
+</html>

@@ -8,6 +8,7 @@
   text-underline-offset: .24em;
 }
 .welcome main { padding-block-start: 0; }
+.welcome-footer { padding-block-start: 24px; }
 .welcome-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .61fr);

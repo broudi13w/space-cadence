@@ -1,0 +1,12 @@
+.about-page { max-width: 860px; padding-block: clamp(24px, 5vw, 64px); }
+.about-page h1 { margin-bottom: 16px; }
+.about-page h2 { margin-top: 40px; }
+.about-page p { max-width: 72ch; }
+.about-page li + li { margin-top: 8px; }
+.about-page table { border-collapse: collapse; width: 100%; }
+.about-page th, .about-page td { padding: 12px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.about-page th { background: var(--surface); }
+.about-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+@media (max-width: 540px) {
+  .about-page th, .about-page td { padding-inline: 5px; }
+}
