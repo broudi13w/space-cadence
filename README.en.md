@@ -1,12 +1,14 @@
-# Space Cadence · 1.1.2
+# Space Cadence · 1.1.3
 
 [Русский](README.md) · **English**
 
 Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.
 
-[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.2](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.2)
+[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.3](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.3)
 
 ## Dashboard guide
+
+The light navigation bar stays available in the profile. Jump directly to the schedule, overview, assignments or payments. Tutors can open their student list. Chat is available to tutors and students.
 
 | Section | What you can do |
 | --- | --- |

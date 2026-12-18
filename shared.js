@@ -184,6 +184,7 @@ async function loadPupils(preferredId = pupil?.id) {
   const chooser = byId('students');
   if (chooser.hidden && students.length) chooser.open = !compactCabinet.matches;
   chooser.hidden = !students.length;
+  byId('show-students').hidden = chooser.hidden;
   byId('student-search').hidden = students.length < 8;
   if (students.length < 8) byId('student-query').value = '';
   byId('student-rows').replaceChildren(...students.map(entry => {
@@ -1464,11 +1465,29 @@ for (const [id, offset] of [['current-week', 0], ['next-week', 1]]) {
     await loadWeek();
   });
 }
+function leaveSettings() {
+  showActivityPanel(false, false);
+  if (!byId('profile-editor').hidden) openProfile(false);
+  window.scrollTo(0, 0);
+}
+byId('show-students').onclick = () => {
+  if (busy) return;
+  leaveSettings();
+  byId('students').open = true;
+  byId('choose-student').focus();
+  byId('students').scrollIntoView({block: 'nearest'});
+  revealSelectedStudent();
+};
 for (const id of Object.keys(cabinetSections)) {
-  byId('show-' + id).onclick = () => run(() => openSection(id));
+  byId('show-' + id).onclick = () => run(() => {
+    leaveSettings();
+    byId('show-' + id).focus();
+    return openSection(id);
+  });
 }
 byId('refresh-overview').onclick = () => run(loadOverview, 'Обзор обновлён.');
 byId('show-activity').onclick = () => {
+  if (!busy && !byId('profile-editor').hidden) openProfile(false);
   if (!byId('activity').hidden) {
     showActivityPanel(false);
     return;
@@ -1545,11 +1564,11 @@ byId('edit-profile').onclick = () => {
   if (busy) return;
   showActivityPanel(false, false);
   const open = byId('profile-editor').hidden;
+  const canEdit = preview ? preview.role === 'tutor' : browserSite ? siteCanTutor : pupil?.role === 'tutor' || !pupil;
+  byId('subject-label').hidden = !canEdit;
   openProfile(open);
   const form = byId('payment-settings');
   form.hidden = true;
-  const canEdit = preview ? preview.role === 'tutor' : browserSite ? siteCanTutor : pupil?.role === 'tutor' || !pupil;
-  byId('subject-label').hidden = !canEdit;
   if (open && canEdit) {
     run(async () => {
       const settings = await request('/profile/payment');
@@ -1572,8 +1591,6 @@ byId('edit-profile').onclick = () => {
 };
 byId('close-profile').onclick = () => openProfile(false);
 byId('back-to-cabinet').onclick = () => openProfile(false);
-byId('profile-return').onclick = () => openProfile(false);
-byId('profile-logout').onclick = () => byId('sign-out').click();
 const profileLinks = document.querySelectorAll('.profile-bar a');
 function markProfileSection(id) {
   for (const link of profileLinks) {

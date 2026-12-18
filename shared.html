@@ -20,6 +20,14 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-wordmark" lang="en">Space Cadence</span>
       </a>
+      <nav class="row sections" id="cabinet-tabs" aria-label="Разделы кабинета" hidden>
+        <button type="button" id="show-schedule" aria-controls="schedule" aria-pressed="true">Расписание</button>
+        <button type="button" id="show-students" aria-controls="students" hidden>Ученики</button>
+        <button type="button" id="show-overview" aria-controls="overview" aria-pressed="false">Обзор</button>
+        <button type="button" id="show-assignments" aria-label="Домашние задания" aria-controls="assignments" aria-pressed="false"><span class="wide-label">Домашние задания</span><span class="short-label">Задания</span></button>
+        <button type="button" id="show-package" aria-label="Оплата занятий" aria-controls="package" aria-pressed="false"><span class="wide-label">Оплата занятий</span><span class="short-label">Оплата</span></button>
+        <button type="button" id="show-chat" aria-controls="chat" aria-pressed="false" hidden>Чат</button>
+      </nav>
       <label id="preview-tools" class="preview-tools" hidden><span>Демо-кабинет</span>
         <select id="preview-role">
           <option value="tutor">Репетитор</option>
@@ -29,7 +37,7 @@
       </label>
       <div class="masthead-actions" role="group" aria-label="Действия кабинета">
         <button type="button" id="show-activity" aria-expanded="false" aria-controls="activity" hidden>
-          <span class="activity-bell" aria-hidden="true"></span> Уведомления <span id="activity-badge" hidden></span>
+          <span class="activity-bell" aria-hidden="true"></span><span class="bell-label">Уведомления</span> <span id="activity-badge" hidden></span>
         </button>
         <button type="button" id="edit-profile" aria-controls="profile-editor" aria-expanded="false" hidden>Профиль</button>
         <button type="button" id="sign-out" hidden>Выйти</button>
@@ -38,13 +46,11 @@
   </header>
   <nav class="profile-bar" aria-label="Настройки профиля">
     <div>
-      <button type="button" id="back-to-cabinet" aria-label="В кабинет"><b>SC</b> Space Cadence</button>
-      <a href="#profile-editor" aria-current="location">Профиль</a>
+      <button type="button" id="back-to-cabinet">← В кабинет</button>
+      <a href="#profile-editor" aria-current="location">Карточка</a>
       <a href="#profile-form">Личные данные</a>
       <a href="#payment-settings">Реквизиты</a>
       <a href="#recovery-settings">Доступ</a>
-      <button type="button" id="profile-return">← В кабинет</button>
-      <button type="button" id="profile-logout">Выйти</button>
     </div>
   </nav>
   <main>
@@ -158,13 +164,6 @@
       </details>
     </section>
     <div id="workspace" hidden>
-      <nav class="row sections" id="cabinet-tabs" aria-label="Разделы кабинета" hidden>
-        <button type="button" id="show-schedule" aria-controls="schedule" aria-pressed="true">Расписание</button>
-        <button type="button" id="show-overview" aria-controls="overview" aria-pressed="false">Обзор</button>
-        <button type="button" id="show-assignments" aria-label="Домашние задания" aria-controls="assignments" aria-pressed="false"><span class="wide-label">Домашние задания</span><span class="short-label">Задания</span></button>
-        <button type="button" id="show-package" aria-label="Оплата занятий" aria-controls="package" aria-pressed="false"><span class="wide-label">Оплата занятий</span><span class="short-label">Оплата</span></button>
-        <button type="button" id="show-chat" aria-controls="chat" aria-pressed="false" hidden>Чат</button>
-      </nav>
       <section class="card roster" aria-labelledby="people-title">
         <h2 id="people-title">Ученики и репетиторы</h2>
         <p id="current-person" hidden></p>
