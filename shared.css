@@ -703,3 +703,42 @@ body:has(#recovery-settings[hidden]) a[href="#recovery-settings"] { display:none
   .masthead-actions { order:3 }
   .masthead-inner:has(#preview-tools:not([hidden])) .brand { flex-basis:100% }
 }
+
+#workspace:has(#directory:not([hidden])) { grid-template-columns:minmax(0,1fr) }
+#workspace:has(#directory:not([hidden])) .roster { display:none }
+.directory-head { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between }
+.directory-head h2 { margin:0 }
+#directory-search { width:min(100%,320px) }
+#directory-status { font-size:14px; color:var(--muted) }
+#student-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px }
+#student-cards article { display:flex; flex-direction:column; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--paper); min-width:0 }
+#student-cards h3 { display:flex; align-items:center; gap:12px; font-size:19px; overflow-wrap:anywhere; margin:0 }
+#student-cards h3 :is(img,span) { flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:50%; object-fit:cover; background:var(--wash); color:var(--focus) }
+#student-cards dl { display:grid; grid-template-columns:1fr auto; gap:7px; color:var(--muted); font-size:14px; margin:18px 0 }
+#student-cards dd { margin:0; text-align:right; color:var(--ink); font-weight:800 }
+#student-cards .low-balance { color:#98370e; background:#fff0d9; border-radius:6px; padding-inline:6px }
+#student-cards article > div { margin-top:auto; display:flex; flex-wrap:wrap; gap:5px; border-top:1px solid var(--line); padding-top:12px }
+#student-cards button { padding:6px; font-size:13px; border:0; color:var(--focus); background:var(--wash) }
+#student-cards button:hover { background:var(--cobalt); color:white }
+#menu-toggle { display:none }
+@media(max-width:720px) {
+  .masthead-inner:has(#preview-tools:not([hidden])) .brand { flex-basis:auto }
+  .masthead-inner { gap:3px; min-height:50px; padding-block:3px }
+  .masthead-inner .brand-wordmark { font-size:14px }
+  .masthead-actions { order:1; margin-left:auto }
+  .masthead-actions button { padding:2px; font-size:12px }
+  #menu-toggle { display:block; order:2; width:42px; min-height:42px; padding:0; border:0; color:var(--focus); background:var(--wash); letter-spacing:2px }
+  .masthead-inner:has(#cabinet-tabs[hidden]) #menu-toggle { display:none }
+  #menu-toggle[aria-expanded=false] ~ :is(#cabinet-tabs,#preview-tools) { display:none }
+  #menu-toggle[aria-expanded=true] ~ #cabinet-tabs { order:3; display:grid; flex-basis:100%; grid-template-columns:repeat(2,1fr) !important; gap:2px }
+  .masthead-inner #preview-tools { order:4; margin:4px auto }
+  .masthead-inner #preview-tools > span { position:static; width:auto; height:auto; clip-path:none }
+  #student-cards article { padding:12px }
+}
+@media(max-width:400px) {
+  .masthead-inner .brand-wordmark { font-size:12px }
+  .masthead-inner:has(#sign-out:not([hidden])) .brand-wordmark { position:absolute; clip-path:inset(50%); width:1px }
+}
+@media(max-width:360px) {
+  .masthead-inner:has(#preview-tools:not([hidden])) .brand-mark { display:none }
+}

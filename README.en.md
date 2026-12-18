@@ -1,17 +1,18 @@
-# Space Cadence · 1.1.3
+# Space Cadence · 1.1.4
 
 [Русский](README.md) · **English**
 
 Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.
 
-[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.3](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.3)
+[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.4](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.4)
 
 ## Dashboard guide
 
-The light navigation bar stays available in the profile. Jump directly to the schedule, overview, assignments or payments. Tutors can open their student list. Chat is available to tutors and students.
+The light navigation bar stays available in the profile. Jump directly to the schedule, overview, assignments or payments. On mobile, tap ••• to open the sections. Chat is available to tutors and students.
 
 | Section | What you can do |
 | --- | --- |
+| **Students** | Search by name. Each card shows a photo or initials, attendance over 30 days, homework counts and remaining lessons. Open the learner’s schedule, homework or chat directly. |
 | **Schedule** | Book a lesson, check booked dates, and view the week across students. Parents can confirm attendance, report an absence, or request a reschedule. Tutors record actual attendance in lesson history. |
 | **Overview** | See the next lesson, homework status, and remaining prepaid lessons. Tutors can also see reschedule requests, work awaiting review, and a 30-day attendance summary. |
 | **Homework** | Assign work, open a submitted photo, and accept the work or request a revision with feedback. Students can resubmit. Parents can see the status. |

@@ -20,9 +20,10 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-wordmark" lang="en">Space Cadence</span>
       </a>
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-label="Меню кабинета" aria-controls="cabinet-tabs preview-tools">•••</button>
       <nav class="row sections" id="cabinet-tabs" aria-label="Разделы кабинета" hidden>
         <button type="button" id="show-schedule" aria-controls="schedule" aria-pressed="true">Расписание</button>
-        <button type="button" id="show-students" aria-controls="students" hidden>Ученики</button>
+        <button type="button" id="show-students" aria-controls="directory" aria-pressed="false" hidden>Ученики</button>
         <button type="button" id="show-overview" aria-controls="overview" aria-pressed="false">Обзор</button>
         <button type="button" id="show-assignments" aria-label="Домашние задания" aria-controls="assignments" aria-pressed="false"><span class="wide-label">Домашние задания</span><span class="short-label">Задания</span></button>
         <button type="button" id="show-package" aria-label="Оплата занятий" aria-controls="package" aria-pressed="false"><span class="wide-label">Оплата занятий</span><span class="short-label">Оплата</span></button>
@@ -197,6 +198,14 @@
         </details>
       </section>
       <div id="cabinet-content" hidden>
+        <section id="directory" aria-labelledby="directory-title" hidden>
+          <div class="directory-head">
+            <h2 id="directory-title" tabindex="-1">Ученики</h2>
+            <input id="directory-search" type="search" aria-label="Найти ученика" placeholder="Поиск по имени или фамилии">
+          </div>
+          <p id="directory-status" role="status"></p>
+          <div id="student-cards"></div>
+        </section>
       <section class="schedule" id="schedule" aria-labelledby="schedule-section-title">
         <div class="row schedule-heading">
           <h2 id="schedule-section-title">Занятия</h2>

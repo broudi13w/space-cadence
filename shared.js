@@ -49,7 +49,7 @@ let weekRequest = 0;
 let renderedWeek = '';
 let calendarLoadRequest = 0;
 let bookedDays = new Set();
-const cabinetSections = { schedule: loadSchedule, overview: loadOverview, assignments: loadAssignments, package: loadLessonPackage, chat: loadChat };
+const cabinetSections = { directory: loadDirectory, schedule: loadSchedule, overview: loadOverview, assignments: loadAssignments, package: loadLessonPackage, chat: loadChat };
 let conversation = null;
 const chatDrafts = new Map();
 let homeworkDraft = null;
@@ -302,10 +302,12 @@ function revealSelectedStudent() {
 }
 
 async function openSection(nextSection) {
+  if (nextSection === 'directory' && byId('show-students').hidden) nextSection = 'schedule';
+  if (nextSection !== 'directory') byId('student-cards').replaceChildren();
   if (nextSection === 'chat' && !chatKey()) nextSection = 'schedule';
   section = nextSection;
   for (const id of Object.keys(cabinetSections)) {
-    byId('show-' + id).setAttribute('aria-pressed', String(id === section));
+    sectionButton(id).setAttribute('aria-pressed', String(id === section));
     byId(id).hidden = id !== section;
   }
   await cabinetSections[section]();
@@ -1470,18 +1472,102 @@ function leaveSettings() {
   if (!byId('profile-editor').hidden) openProfile(false);
   window.scrollTo(0, 0);
 }
-byId('show-students').onclick = () => {
-  if (busy) return;
-  leaveSettings();
-  byId('students').open = true;
-  byId('choose-student').focus();
-  byId('students').scrollIntoView({block: 'nearest'});
-  revealSelectedStudent();
-};
+function sectionButton(id) {
+  return byId(id === 'directory' ? 'show-students' : 'show-' + id);
+}
+const menuToggle = byId('menu-toggle');
+function setMenu(open) {
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+menuToggle.onclick = () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+compactCabinet.addEventListener('change', () => setMenu(false));
+document.addEventListener('click', event => {
+  if (!event.target.closest('#menu-toggle,#preview-tools')) setMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    menuToggle.focus();
+  }
+});
+byId('preview-role').addEventListener('change', () => setMenu(false));
+
+function filterDirectory() {
+  const words = normalizeStudentName(byId('directory-search').value).split(/\s+/);
+  const cards = byId('student-cards').children;
+  let count = 0;
+  for (const card of cards) {
+    card.hidden = !words.every(word => card.dataset.name.includes(word));
+    if (!card.hidden) count++;
+  }
+  byId('directory-status').textContent = count
+    ? 'Показано ' + count + ' из ' + cards.length + ' · Посещаемость за 30 дней'
+    : 'Никого не нашли. Проверьте имя или фамилию.';
+}
+byId('directory-search').oninput = filterDirectory;
+
+async function loadDirectory() {
+  const grid = byId('student-cards');
+  grid.replaceChildren();
+  byId('directory-search').value = '';
+  const pending = pupilList.filter(person => person.role === 'tutor').map(person => {
+    const card = document.createElement('article');
+    card.dataset.name = normalizeStudentName(person.student_name);
+    const heading = document.createElement('h3');
+    const avatar = document.createElement(person.student_photo ? 'img' : 'span');
+    if (person.student_photo) {
+      avatar.src = person.student_photo;
+      avatar.alt = '';
+    } else {
+      avatar.textContent = initials(person.student_name, 'У');
+      avatar.setAttribute('aria-hidden', 'true');
+    }
+    heading.append(avatar, person.student_name);
+    const stats = document.createElement('dl');
+    stats.textContent = 'Загружаем данные…';
+    const actions = document.createElement('div');
+    for (const [target, title] of [['schedule','Расписание'],['assignments','Домашка'],['chat','Чат']]) {
+      actions.append(button(title, () => run(async () => {
+        await selectPupil(person, target);
+        window.scrollTo(0, 0);
+      })));
+    }
+    card.append(heading, stats, actions);
+    grid.append(card);
+    return async () => {
+      try {
+        const data = await request('/pupils/' + person.id + '/overview');
+        stats.replaceChildren();
+        function metric(label, value, low = false) {
+          const key = document.createElement('dt');
+          key.textContent = label;
+          const detail = document.createElement('dd');
+          detail.textContent = value;
+          if (low) detail.className = 'low-balance';
+          stats.append(key,detail);
+        }
+        metric('Посещено', data.present);
+        metric('Пропуски', data.missed);
+        if (data.unmarked) metric('Без отметки',data.unmarked);
+        metric('Домашка · не сдано',data.awaiting_submission);
+        metric('На проверке',data.awaiting_review);
+        if (data.returned) metric('На доработке',data.returned);
+        metric('Осталось занятий',data.remaining ?? 'Нет пакета',data.remaining != null && data.remaining <= 1);
+      } catch {
+        stats.textContent = 'Не удалось получить данные. Откройте вкладку ещё раз.';
+      }
+    };
+  });
+  filterDirectory();
+  await Promise.all(Array.from({length:4},async () => {
+    while (pending.length) await pending.shift()();
+  }));
+}
 for (const id of Object.keys(cabinetSections)) {
-  byId('show-' + id).onclick = () => run(() => {
+  sectionButton(id).onclick = () => run(() => {
     leaveSettings();
-    byId('show-' + id).focus();
+    if (compactCabinet.matches) menuToggle.focus();
+    else sectionButton(id).focus();
     return openSection(id);
   });
 }
