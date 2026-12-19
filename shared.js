@@ -929,11 +929,79 @@ function showLessonPackage(pack) {
   form.elements.remaining.value = pack.remaining ?? '';
 }
 
+async function paymentPanel(host,person,pack,update) {
+  const path = '/pupils/' + person.id + '/payments';
+  host.replaceChildren();
+  if (host.id === 'package-ledger') {
+    const title = document.createElement('h3');
+    title.textContent = 'История оплат';
+    host.append(title);
+  }
+  const status = document.createElement('p');
+  status.setAttribute('role','status');
+  const list = document.createElement('ul');
+  list.className = 'payments';
+  const rubles = new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'});
+  async function refresh() {
+    try {
+      const rows = await request(path);
+      list.replaceChildren();
+      if (!rows.length) list.textContent = 'Записей пока нет';
+      for (const row of rows) {
+        const item = document.createElement('li');
+        for (const value of [row.paid_on.split('-').reverse().join('.'), rubles.format(row.kopecks/100), '+' + row.lessons + ' зан.']) {
+          const cell = document.createElement('span');
+          cell.textContent = value;
+          item.append(cell);
+        }
+        list.append(item);
+      }
+    } catch { list.textContent = 'Не удалось загрузить историю. Обновите раздел.'; }
+  }
+  if (person.role === 'tutor') {
+    const form = document.createElement('form');
+    form.className = 'payment-entry';
+    form.innerHTML = '<label>Дата оплаты<input type="date" name="paid_on" required></label><label>Сумма, ₽<input inputmode="decimal" name="amount" required placeholder="3 000,00"></label><label>Занятий<input type="number" min="1" max="999" name="lessons" required></label><button class="primary">Записать оплату</button>';
+    const fields = form.elements;
+    const now = new Date();
+    fields.paid_on.value = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const submit = form.querySelector('button');
+      if (submit.disabled) return;
+      const amount = fields.amount.value.replace(/\s/g,'').replace(',','.');
+      const kopecks = Math.round(Number(amount)*100);
+      if (!/^\d{1,7}(\.\d{1,2})?$/.test(amount) || !kopecks) {
+        status.textContent = 'Введите сумму от 0,01 до 9 999 999,99 ₽.'; return;
+      }
+      submit.disabled = true;
+      status.textContent = 'Сохраняем…';
+      try {
+        pack = await request(path,'POST',{paid_on:fields.paid_on.value, kopecks, lessons:fields.lessons.valueAsNumber, revision:pack.revision});
+        if (!form.isConnected || (host.id === 'package-ledger' && person !== pupil)) return;
+        update(pack);
+        fields.amount.value = fields.lessons.value = '';
+        status.textContent = 'Оплата записана. Осталось занятий — ' + pack.remaining;
+        await refresh();
+      } catch(error) { status.textContent = error.message; }
+      finally { submit.disabled = false; }
+    };
+    host.append(form);
+  }
+  host.append(status,list);
+  await refresh();
+}
+
 async function loadLessonPackage() {
   byId('package-form').hidden = true;
   byId('package-summary').hidden = true;
   byId('package-empty').hidden = true;
-  showLessonPackage(await request(packagePath()));
+  const ledger = byId('package-ledger');
+  ledger.replaceChildren();
+  ledger.hidden = pupil.role === 'student';
+  const pack = await request(packagePath());
+  showLessonPackage(pack);
+  if (!ledger.hidden) await paymentPanel(ledger,pupil,pack,showLessonPackage);
 }
 
 function attendanceControls(lesson) {
@@ -1554,6 +1622,7 @@ async function showLearner(person) {
   }
   const attendance = block('Посещаемость · 30 дней');
   const payment = block('Оплата занятий');
+  const ledger = block('История оплат');
   const work = block('Домашние задания');
   const history = block('История занятий');
   const [summary,pack,tasks,lessons,reports] = await Promise.allSettled(
@@ -1564,6 +1633,16 @@ async function showLearner(person) {
   if (a) attendance.textContent = 'Посещено ' + a.present + ' · Пропущено ' + a.missed + ' · Без отметки ' + a.unmarked;
   const b = pack.value;
   if (b) payment.textContent = b.paid == null ? 'Пакет пока не задан' : 'Оплачено ' + b.paid + ' · Осталось ' + b.remaining;
+  if (b) await paymentPanel(ledger,person,b,next => {
+    payment.textContent = 'Оплачено ' + next.paid + ' · Осталось ' + next.remaining;
+    const card = [...byId('student-cards').children].find(item => item.dataset.id === String(person.id));
+    const count = card?.querySelector('dd:last-child');
+    if (count) {
+      count.textContent = next.remaining;
+      count.classList.toggle('low-balance',next.remaining <= 1);
+    }
+  });
+  else ledger.textContent = 'Данные временно недоступны';
   if (tasks.value) {
     work.textContent = tasks.value.length ? '' : 'Заданий пока нет';
     for (const t of tasks.value) line(work,t.title + ' · ' + (!t.submitted_at ? 'Не сдано' : t.review === 'changes' ? 'На доработке' : t.review ? 'Принято' : 'На проверке'));
@@ -1586,6 +1665,7 @@ async function loadDirectory() {
   byId('directory-search').value = '';
   const pending = pupilList.filter(person => person.role === 'tutor').map(person => {
     const card = document.createElement('article');
+    card.dataset.id = person.id;
     card.dataset.name = normalizeStudentName(person.student_name);
     const heading = document.createElement('h3');
     const avatar = document.createElement(person.student_photo ? 'img' : 'span');
@@ -1708,6 +1788,7 @@ byId('package-form').onsubmit = event => {
       paid: paid.valueAsNumber, remaining: remaining.valueAsNumber, revision: packageRevision,
     });
     showLessonPackage(pack);
+    await paymentPanel(byId('package-ledger'),pupil,pack,showLessonPackage);
   }, 'Пакет сохранён.');
 };
 byId('assignment-form').onsubmit = event => {

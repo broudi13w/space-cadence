@@ -53,6 +53,7 @@ function createSchedulePreview() {
     { id: 2, pupil_id: 2, title: 'Уравнения', instructions: 'Реши первые три уравнения с занятия.', submitted_at: null },
   ];
   const photos = new Map();
+  const payments = new Map();
   const packages = new Map([[1, { paid: 8, remaining: 1, revision: 1 }]]);
   let paymentDetails = 'СБП · +70000000000 · Демобанк';
   function summary({ id, title, instructions, submitted_at, revision = 0, review = null, feedback = '' }) {
@@ -287,6 +288,20 @@ function createSchedulePreview() {
       }
     }
 
+    const paymentPath = /^\/pupils\/(\d+)\/payments$/.exec(path);
+    if (paymentPath) {
+      const id = Number(paymentPath[1]);
+      const rows = payments.get(id) || [];
+      if (method === 'GET' && role !== 'student') return rows;
+      if (role !== 'tutor' || method !== 'POST') throw Error('Нет доступа');
+      const old = packages.get(id) || {paid:0,remaining:0,revision:0};
+      if (old.revision !== body.revision) throw Error('Обновите данные пакета.');
+      if (old.paid + body.lessons > 999) throw Error('В пакете может быть до 999 занятий.');
+      const next = {paid:old.paid+body.lessons, remaining:old.remaining+body.lessons, revision:old.revision+1};
+      packages.set(id,next);
+      payments.set(id,[body,...rows].sort((a,b)=>b.paid_on.localeCompare(a.paid_on)));
+      return next;
+    }
     const packagePath = /^\/pupils\/(\d+)\/package$/.exec(path);
     if (packagePath) {
       const id = Number(packagePath[1]);

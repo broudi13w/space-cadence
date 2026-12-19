@@ -1,10 +1,10 @@
-# Space Cadence · 1.1.5
+# Space Cadence · 1.1.6
 
 [Русский](README.md) · **English**
 
 Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.
 
-[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.5](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.5)
+[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.6](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.6)
 
 ## Dashboard guide
 
@@ -18,7 +18,7 @@ The light navigation bar stays available in the profile. Jump directly to the sc
 | **Homework** | Assign work, open a submitted photo, and accept the work or request a revision with feedback. Students can resubmit. Parents can see the status. |
 | **Chat** | Discuss lessons in a private tutor–student conversation. Students can submit a homework photo, and tutors can open the review from its message card. |
 | **Lesson summaries** | Once attendance is recorded, add what was covered and what to check next. The tutor and linked parent can view the summary and the separate parent comment. |
-| **Lesson payments** | Manually track prepaid and remaining lessons. With one or fewer lessons left, students and parents see a renewal reminder and transfer details. Payment takes place outside the site. |
+| **Lesson payments** | Tutors record the date, amount in rubles and lesson count in a student profile. Lessons are added to the balance. Parents can view the ledger under Payments. With one or fewer lessons left, students and parents see a renewal reminder and transfer details. Payment takes place outside the site. |
 | **Profile** | Use the top bar to open personal details or sign out in the server edition. Preview your photo and name before saving. On mobile the preview sits above the form. Tutors can also enter their subject and transfer details, such as a phone number for Russia’s Faster Payments System or a bank card number. The demo uses a sample bank. |
 | **Notifications** | Follow updates on lessons, homework reviews, and package renewals. |
 

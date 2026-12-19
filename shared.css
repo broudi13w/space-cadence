@@ -761,6 +761,12 @@ body:has(#recovery-settings[hidden]) a[href="#recovery-settings"] { display:none
 #learner-body p { margin:8px 0 }
 #learner-name img { width:56px; height:56px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:12px }
 #student-cards article { -webkit-tap-highlight-color:transparent }
-#learner .row:first-child { position:sticky; top:0; background:var(--paper); z-index:1 }
+#learner .row:first-child { position:sticky; top:0; background:var(--paper); z-index:1; box-shadow:0 -40px var(--paper); padding-bottom:6px }
 #learner-body h3 { color:var(--focus) }
 @media(max-width:520px){#learner-links {display:grid;grid-template-columns:1fr 1fr}}
+.payment-entry {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));align-items:end;gap:10px}
+.payment-entry label,.payment-entry input {min-width:0;width:100%;margin:0}
+.payments {padding:0;list-style:none}
+.payments li {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:10px 0;font-variant-numeric:tabular-nums}
+.payments span:nth-child(2){font-weight:800;color:var(--focus)}
+#package-ledger {margin-top:24px}
