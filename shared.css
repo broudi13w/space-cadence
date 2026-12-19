@@ -720,25 +720,47 @@ body:has(#recovery-settings[hidden]) a[href="#recovery-settings"] { display:none
 #student-cards article > div { margin-top:auto; display:flex; flex-wrap:wrap; gap:5px; border-top:1px solid var(--line); padding-top:12px }
 #student-cards button { padding:6px; font-size:13px; border:0; color:var(--focus); background:var(--wash) }
 #student-cards button:hover { background:var(--cobalt); color:white }
+#student-cards button.student-contact {
+  display:flex; align-items:center; gap:12px; text-align:left; font:inherit;
+  background:none; color:var(--ink); padding:0; overflow-wrap:anywhere; max-width:100%;
+}
+#student-cards button.student-contact:hover { color:var(--focus) }
+#chat-directory { margin-bottom:12px; color:var(--focus); background:var(--wash); border:0 }
+#cabinet-menu { display:contents }
 #menu-toggle { display:none }
 @media(max-width:720px) {
   .masthead-inner:has(#preview-tools:not([hidden])) .brand { flex-basis:auto }
   .masthead-inner { gap:3px; min-height:50px; padding-block:3px }
-  .masthead-inner .brand-wordmark { font-size:14px }
-  .masthead-actions { order:1; margin-left:auto }
-  .masthead-actions button { padding:2px; font-size:12px }
-  #menu-toggle { display:block; order:2; width:42px; min-height:42px; padding:0; border:0; color:var(--focus); background:var(--wash); letter-spacing:2px }
-  .masthead-inner:has(#cabinet-tabs[hidden]) #menu-toggle { display:none }
-  #menu-toggle[aria-expanded=false] ~ :is(#cabinet-tabs,#preview-tools) { display:none }
-  #menu-toggle[aria-expanded=true] ~ #cabinet-tabs { order:3; display:grid; flex-basis:100%; grid-template-columns:repeat(2,1fr) !important; gap:2px }
-  .masthead-inner #preview-tools { order:4; margin:4px auto }
-  .masthead-inner #preview-tools > span { position:static; width:auto; height:auto; clip-path:none }
+  .masthead-inner .brand-wordmark { font-size:15px }
+  #menu-toggle {
+    display:block; margin-left:auto; width:44px; min-height:44px; padding:0;
+    border:0; color:var(--focus); background:var(--wash); letter-spacing:2px;
+  }
+  #menu-toggle[aria-expanded=true] { color:white; background:var(--cobalt) }
+  .masthead-inner:not(:has(#edit-profile:not([hidden]), #sign-out:not([hidden]), #cabinet-tabs:not([hidden]), #preview-tools:not([hidden]))) #menu-toggle { display:none }
+  #cabinet-menu { display:none }
+  #menu-toggle[aria-expanded=true] + #cabinet-menu {
+    display:grid; grid-template-columns:minmax(0,1fr); flex-basis:100%;
+    border-top:1px solid var(--line); padding-block:8px;
+  }
+  #cabinet-menu #cabinet-tabs { order:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:4px }
+  #cabinet-menu .masthead-actions { order:1; margin:4px 0; justify-content:space-evenly; border-top:1px solid var(--line) }
+  #cabinet-menu .bell-label, #cabinet-menu #preview-tools > span { position:static; width:auto; height:auto; clip-path:none }
+  #cabinet-menu #preview-tools { order:2; margin:4px auto }
   #student-cards article { padding:12px }
+  body:has(#menu-toggle[aria-expanded=false]) .profile-bar { display:none }
 }
-@media(max-width:400px) {
-  .masthead-inner .brand-wordmark { font-size:12px }
-  .masthead-inner:has(#sign-out:not([hidden])) .brand-wordmark { position:absolute; clip-path:inset(50%); width:1px }
-}
-@media(max-width:360px) {
-  .masthead-inner:has(#preview-tools:not([hidden])) .brand-mark { display:none }
-}
+#student-cards article { cursor:pointer }
+#student-cards article:hover { border-color:var(--cobalt) }
+#learner { width:min(660px,94vw); max-height:88dvh; padding:clamp(16px,4vw,32px); color:var(--ink); background:var(--paper); border:0; border-radius:18px; overflow-wrap:anywhere }
+#learner::backdrop { background:#151b4055 }
+#learner-name { margin:20px 0 4px; font-size:clamp(24px,5vw,34px) }
+#learner-family { color:var(--muted); margin:0 0 16px }
+#learner-body section { padding:16px 0; border-top:1px solid var(--line) }
+#learner-body { margin-top:20px }
+#learner-body p { margin:8px 0 }
+#learner-name img { width:56px; height:56px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:12px }
+#student-cards article { -webkit-tap-highlight-color:transparent }
+#learner .row:first-child { position:sticky; top:0; background:var(--paper); z-index:1 }
+#learner-body h3 { color:var(--focus) }
+@media(max-width:520px){#learner-links {display:grid;grid-template-columns:1fr 1fr}}

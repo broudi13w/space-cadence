@@ -88,7 +88,7 @@ function createSchedulePreview() {
   function pupil(id) {
     return {
       id, role, tutor_name: name('tutor'),
-      student_name: name(roster[id - 1]),
+      student_name: name(roster[id - 1]), parents: role === 'tutor' && id === 1 ? [name('parent')] : [],
       student_photo: people[roster[id - 1]].photo,
     };
   }

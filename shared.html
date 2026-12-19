@@ -8,10 +8,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Общее расписание</title>
   <link rel="stylesheet" href="typography.css">
-  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="shared.css?nav=2">
   <script defer src="profile-photo.js"></script>
   <script defer src="schedule-preview.js"></script>
-  <script defer src="shared.js"></script>
+  <script defer src="shared.js?nav=2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,7 +20,8 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-wordmark" lang="en">Space Cadence</span>
       </a>
-      <button id="menu-toggle" type="button" aria-expanded="false" aria-label="Меню кабинета" aria-controls="cabinet-tabs preview-tools">•••</button>
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-label="Меню кабинета" aria-controls="cabinet-menu">•••</button>
+      <div id="cabinet-menu">
       <nav class="row sections" id="cabinet-tabs" aria-label="Разделы кабинета" hidden>
         <button type="button" id="show-schedule" aria-controls="schedule" aria-pressed="true">Расписание</button>
         <button type="button" id="show-students" aria-controls="directory" aria-pressed="false" hidden>Ученики</button>
@@ -43,6 +44,7 @@
         <button type="button" id="edit-profile" aria-controls="profile-editor" aria-expanded="false" hidden>Профиль</button>
         <button type="button" id="sign-out" hidden>Выйти</button>
       </div>
+      </div>
     </div>
   </header>
   <nav class="profile-bar" aria-label="Настройки профиля">
@@ -54,6 +56,13 @@
       <a href="#recovery-settings">Доступ</a>
     </div>
   </nav>
+  <dialog id="learner" aria-labelledby="learner-name">
+    <div class="row"><button id="learner-close" type="button" autofocus>← Все ученики</button></div>
+    <h2 id="learner-name"></h2>
+    <p id="learner-family"></p>
+    <div class="row" id="learner-links"></div>
+    <div id="learner-body" aria-live="polite"></div>
+  </dialog>
   <main>
     <div class="row heading" id="cabinet-heading">
       <div>
@@ -363,6 +372,7 @@
         </div>
       </section>
       <section id="chat" aria-labelledby="chat-title" hidden>
+        <button type="button" id="chat-directory" hidden>← Все ученики</button>
         <div class="row schedule-heading">
           <div class="chat-peer-heading">
             <span id="chat-peer-initials" aria-hidden="true"></span>

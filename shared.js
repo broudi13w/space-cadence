@@ -93,7 +93,7 @@ function openProfile(open) {
   if (!open) {
     byId('payment-settings').reset();
     byId('payment-settings').hidden = true;
-    byId('edit-profile').focus();
+    (compactCabinet.matches ? menuToggle : byId('edit-profile')).focus();
     return;
   }
   const fields = byId('profile-form').elements;
@@ -106,7 +106,7 @@ function openProfile(open) {
   fields.photo.value = '';
   byId('photo-feedback').textContent = '';
   showPhoto('profile-preview', profile.photo);
-  byId('back-to-cabinet').focus();
+  (compactCabinet.matches ? menuToggle : byId('back-to-cabinet')).focus();
 }
 
 function refreshProfileCover() {
@@ -236,6 +236,7 @@ function filterStudents() {
 
 async function selectPupil(selected, destination = section) {
   pupil = selected;
+  byId('chat-directory').hidden = pupil?.role !== 'tutor';
   const canChat = Boolean(pupil && pupil.role !== 'parent');
   byId('show-chat').hidden = !canChat;
   if (conversation?.key !== chatKey()) {
@@ -1479,6 +1480,7 @@ const menuToggle = byId('menu-toggle');
 function setMenu(open) {
   menuToggle.setAttribute('aria-expanded', String(open));
 }
+byId('chat-directory').onclick = () => byId('show-students').click();
 menuToggle.onclick = () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
 compactCabinet.addEventListener('change', () => setMenu(false));
 document.addEventListener('click', event => {
@@ -1506,6 +1508,78 @@ function filterDirectory() {
 }
 byId('directory-search').oninput = filterDirectory;
 
+const learner = byId('learner');
+byId('learner-close').onclick = () => learner.close();
+learner.onclose = () => byId('learner-body').replaceChildren();
+
+async function showLearner(person) {
+  if (person.role !== 'tutor') return;
+  const root = document.createElement('div');
+  byId('learner-body').replaceChildren(root);
+  byId('learner-name').textContent = person.student_name;
+  if (person.student_photo) {
+    const portrait = document.createElement('img');
+    portrait.src = person.student_photo;
+    portrait.alt = '';
+    byId('learner-name').prepend(portrait);
+  }
+  byId('learner-family').textContent = person.parents?.length
+    ? 'Родители · ' + person.parents.join(', ') : 'Родитель пока не подключён';
+  const links = byId('learner-links');
+  links.replaceChildren();
+  for (const [target,label] of [['chat','Чат'],['schedule','Расписание'],['assignments','Домашка'],['package','Оплата']]) {
+    links.append(button(label, () => {
+      learner.close();
+      run(() => selectPupil(person,target));
+      window.scrollTo(0,0);
+    },target === 'chat'));
+  }
+  learner.showModal();
+  learner.scrollTop = 0;
+  const path = '/pupils/' + person.id + '/';
+  function block(title) {
+    const box = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const content = document.createElement('div');
+    content.textContent = 'Загрузка…';
+    box.append(heading,content);
+    root.append(box);
+    return content;
+  }
+  function line(box,text) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    box.append(p);
+  }
+  const attendance = block('Посещаемость · 30 дней');
+  const payment = block('Оплата занятий');
+  const work = block('Домашние задания');
+  const history = block('История занятий');
+  const [summary,pack,tasks,lessons,reports] = await Promise.allSettled(
+    ['overview','package','assignments','lessons','reports'].map(key => request(path + key))
+  );
+  for (const el of [attendance,payment,work,history]) el.textContent = 'Данные временно недоступны';
+  const a = summary.value;
+  if (a) attendance.textContent = 'Посещено ' + a.present + ' · Пропущено ' + a.missed + ' · Без отметки ' + a.unmarked;
+  const b = pack.value;
+  if (b) payment.textContent = b.paid == null ? 'Пакет пока не задан' : 'Оплачено ' + b.paid + ' · Осталось ' + b.remaining;
+  if (tasks.value) {
+    work.textContent = tasks.value.length ? '' : 'Заданий пока нет';
+    for (const t of tasks.value) line(work,t.title + ' · ' + (!t.submitted_at ? 'Не сдано' : t.review === 'changes' ? 'На доработке' : t.review ? 'Принято' : 'На проверке'));
+  }
+  if (lessons.value) {
+    const past = lessons.value.filter(l => l.starts * 1000 <= Date.now()).sort((x,y) => y.starts-x.starts);
+    history.textContent = past.length ? '' : 'Прошедших занятий пока нет';
+    const notes = new Map((reports.value || []).map(r => [r.lesson_id,r]));
+    for (const l of past) {
+      const r = notes.get(l.id);
+      line(history,[lessonFormat.format(new Date(l.starts*1000)),attendanceLabels[l.attendance] || 'Без отметки',r?.topic,r?.practice && 'Проверить — ' + r.practice].filter(Boolean).join(' · '));
+    }
+    if (!reports.value) line(history,'Итоги уроков временно недоступны');
+  }
+}
+
 async function loadDirectory() {
   const grid = byId('student-cards');
   grid.replaceChildren();
@@ -1522,7 +1596,14 @@ async function loadDirectory() {
       avatar.textContent = initials(person.student_name, 'У');
       avatar.setAttribute('aria-hidden', 'true');
     }
-    heading.append(avatar, person.student_name);
+    const contact = button('', () => showLearner(person));
+    card.onclick = event => {
+      if (!event.target.closest('button')) showLearner(person);
+    };
+    contact.className = 'student-contact';
+    contact.setAttribute('aria-label', 'Профиль · ' + person.student_name);
+    contact.append(avatar, person.student_name);
+    heading.append(contact);
     const stats = document.createElement('dl');
     stats.textContent = 'Загружаем данные…';
     const actions = document.createElement('div');
@@ -1559,8 +1640,9 @@ async function loadDirectory() {
     };
   });
   filterDirectory();
-  await Promise.all(Array.from({length:4},async () => {
-    while (pending.length) await pending.shift()();
+  const firstCard = grid.firstElementChild;
+  void Promise.all(Array.from({length:4},async () => {
+    while (pending.length && grid.contains(firstCard)) await pending.shift()();
   }));
 }
 for (const id of Object.keys(cabinetSections)) {
