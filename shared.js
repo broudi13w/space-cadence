@@ -85,6 +85,8 @@ function openProfile(open) {
   }
   byId('profile-editor').hidden = !open;
   byId('edit-profile').setAttribute('aria-expanded', String(open));
+  byId('session-settings').hidden = !browserSite;
+  byId('session-result').textContent = '';
   byId('recovery-settings').hidden = !browserSite;
   byId('recovery-settings').open = false;
   byId('recovery-code-form').reset();
@@ -147,6 +149,12 @@ async function request(path, method = 'GET', body) {
     credentials: browserSite ? 'same-origin' : 'omit',
     body: body && JSON.stringify(body),
   });
+  if (response.status === 401 && browserSite && !byId('sign-out').hidden &&
+      !path.startsWith('/site/recovery/') && !path.startsWith('/site/sign-')) {
+    document.body.hidden = true;
+    location.replace('/site');
+    throw new Error('Войдите заново.');
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     const failure = new Error(typeof error.detail === 'string' ? error.detail : 'Не удалось сохранить или загрузить данные.');
@@ -185,6 +193,7 @@ async function loadPupils(preferredId = pupil?.id) {
   if (chooser.hidden && students.length) chooser.open = !compactCabinet.matches;
   chooser.hidden = !students.length;
   byId('show-students').hidden = chooser.hidden;
+  byId('pilot').hidden = !preview || chooser.hidden;
   byId('student-search').hidden = students.length < 8;
   if (students.length < 8) byId('student-query').value = '';
   byId('student-rows').replaceChildren(...students.map(entry => {
@@ -271,6 +280,8 @@ async function selectPupil(selected, destination = section) {
   byId('invite-parent').hidden = Boolean(preview) || pupil?.role !== 'student';
   byId('share').hidden = true;
   byId('jump-to-booking').hidden = pupil?.role !== 'tutor';
+  byId('schedule-identity').hidden = pupil?.role !== 'tutor';
+  byId('schedule-learner').textContent = pupil?.role === 'tutor' ? pupil.student_name : '';
   showBooking(false);
   resetBooking();
   byId('lessons').replaceChildren();
@@ -1548,6 +1559,10 @@ const menuToggle = byId('menu-toggle');
 function setMenu(open) {
   menuToggle.setAttribute('aria-expanded', String(open));
 }
+byId('pilot-start').onclick = () => {
+  byId('pilot').open = false;
+  byId('show-students').click();
+};
 byId('chat-directory').onclick = () => byId('show-students').click();
 menuToggle.onclick = () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
 compactCabinet.addEventListener('change', () => setMenu(false));
@@ -1577,25 +1592,33 @@ function filterDirectory() {
 byId('directory-search').oninput = filterDirectory;
 
 const learner = byId('learner');
+byId('schedule-profile').onclick = () => showLearner(pupil);
 byId('learner-close').onclick = () => learner.close();
-learner.onclose = () => byId('learner-body').replaceChildren();
+learner.onclose = () => {
+  if (learner.open) return;
+  learner.onscroll = null;
+  for (const id of ['learner-body','learner-name','learner-avatar','learner-next','learner-links']) byId(id).replaceChildren();
+};
 
 async function showLearner(person) {
-  if (person.role !== 'tutor') return;
+  if (person?.role !== 'tutor') return;
+  byId('learner-close').textContent = section === 'directory' ? '← Все ученики' : '← К расписанию';
   const root = document.createElement('div');
   byId('learner-body').replaceChildren(root);
   byId('learner-name').textContent = person.student_name;
+  const avatar = byId('learner-avatar');
+  avatar.textContent = initials(person.student_name, 'У');
   if (person.student_photo) {
     const portrait = document.createElement('img');
     portrait.src = person.student_photo;
     portrait.alt = '';
-    byId('learner-name').prepend(portrait);
+    portrait.onerror = () => portrait.remove();
+    avatar.append(portrait);
   }
-  byId('learner-family').textContent = person.parents?.length
-    ? 'Родители · ' + person.parents.join(', ') : 'Родитель пока не подключён';
+  byId('learner-next').textContent = 'Загрузка расписания…';
   const links = byId('learner-links');
   links.replaceChildren();
-  for (const [target,label] of [['chat','Чат'],['schedule','Расписание'],['assignments','Домашка'],['package','Оплата']]) {
+  for (const [target,label] of [['chat','Чат'],['schedule','Расписание']]) {
     links.append(button(label, () => {
       learner.close();
       run(() => selectPupil(person,target));
@@ -1605,57 +1628,169 @@ async function showLearner(person) {
   learner.showModal();
   learner.scrollTop = 0;
   const path = '/pupils/' + person.id + '/';
-  function block(title) {
-    const box = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.textContent = title;
-    const content = document.createElement('div');
-    content.textContent = 'Загрузка…';
-    box.append(heading,content);
-    root.append(box);
-    return content;
+  function node(parent,tag,text='',cls='') {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.textContent = text;
+    parent.append(el);
+    return el;
   }
-  function line(box,text) {
-    const p = document.createElement('p');
-    p.textContent = text;
-    box.append(p);
+  const metrics = node(root,'div','','learner-metrics');
+  function metric(label) {
+    const box = node(metrics,'div');
+    node(box,'span',label);
+    return node(box,'strong','…');
   }
-  const attendance = block('Посещаемость · 30 дней');
-  const payment = block('Оплата занятий');
-  const ledger = block('История оплат');
-  const work = block('Домашние задания');
-  const history = block('История занятий');
-  const [summary,pack,tasks,lessons,reports] = await Promise.allSettled(
-    ['overview','package','assignments','lessons','reports'].map(key => request(path + key))
-  );
-  for (const el of [attendance,payment,work,history]) el.textContent = 'Данные временно недоступны';
-  const a = summary.value;
-  if (a) attendance.textContent = 'Посещено ' + a.present + ' · Пропущено ' + a.missed + ' · Без отметки ' + a.unmarked;
-  const b = pack.value;
-  if (b) payment.textContent = b.paid == null ? 'Пакет пока не задан' : 'Оплачено ' + b.paid + ' · Осталось ' + b.remaining;
-  if (b) await paymentPanel(ledger,person,b,next => {
-    payment.textContent = 'Оплачено ' + next.paid + ' · Осталось ' + next.remaining;
-    const card = [...byId('student-cards').children].find(item => item.dataset.id === String(person.id));
-    const count = card?.querySelector('dd:last-child');
-    if (count) {
-      count.textContent = next.remaining;
-      count.classList.toggle('low-balance',next.remaining <= 1);
+  const visited = metric('Посещено · 30 дней');
+  const pending = metric('Домашка · сдано');
+  const remaining = metric('Осталось занятий');
+  const jumps = node(root,'nav','','learner-jumps');
+  jumps.setAttribute('aria-label','Разделы профиля ученика');
+  function block(title,short) {
+    const section = node(root,'section');
+    const heading = node(section,'h3',title);
+    heading.tabIndex = -1;
+    jumps.append(button(short,() => {
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
+      updateJump();
+    }));
+    return node(section,'div','Загрузка…');
+  }
+  const history = block('История занятий','Уроки');
+  const work = block('Домашние задания','Домашка');
+  const ledger = block('История оплат','Оплаты');
+  const family = block('Родители','Семья');
+  const sections = [...root.querySelectorAll('section')];
+  function updateJump() {
+    const top = jumps.getBoundingClientRect().bottom + 30;
+    const atEnd = learner.scrollTop > 0 && learner.scrollTop + learner.clientHeight >= learner.scrollHeight - 2;
+    const focused = sections.findIndex(el => el.firstElementChild === document.activeElement);
+    let index = 0;
+    sections.forEach((el,i) => { if (el.getBoundingClientRect().top <= top) index = i; });
+    if (atEnd) index = focused >= 0 ? focused : sections.length - 1;
+    [...jumps.children].forEach((el,i) => {
+      if (i === index) el.setAttribute('aria-current','location');
+      else el.removeAttribute('aria-current');
+    });
+  }
+  learner.onscroll = updateJump;
+  updateJump();
+  family.id = 'learner-family';
+  family.textContent = '';
+  for (const name of person.parents || []) node(family,'p',name,'family-name');
+  if (!person.parents?.length) family.textContent = 'Родитель пока не подключён';
+  const unavailable = 'Данные временно недоступны';
+  const current = () => root.isConnected && learner.open;
+  const get = key => request(path + key).catch(() => null);
+  const lessons = get('lessons');
+  const reports = get('reports');
+  const tasks = get('assignments');
+  const pack = get('package');
+  const overview = get('overview');
+  function showPackage(data) {
+    remaining.textContent = data ? (data.remaining ?? 'Нет пакета') : '—';
+    payment.textContent = !data ? unavailable : data.paid == null ? 'Пакет пока не задан'
+      : 'Оплачено ' + data.paid + ' · Осталось ' + data.remaining;
+  }
+  const payment = document.createElement('p');
+  ledger.before(payment);
+  for (const [section,target,label] of [[work,'assignments','К заданиям'],[ledger,'package','Управление пакетом']]) {
+    section.after(button(label,() => {
+      learner.close();
+      run(() => selectPupil(person,target));
+      window.scrollTo(0,0);
+    }));
+  }
+  pack.then(data => {
+    if (!current()) return;
+    showPackage(data);
+    if (!data) { ledger.textContent = unavailable; return; }
+    paymentPanel(ledger,person,data,next => {
+      showPackage(next);
+      const card = [...byId('student-cards').children].find(item => item.dataset.id === String(person.id));
+      const count = card?.querySelector('dd:last-child');
+      if (count) {
+        count.textContent = next.remaining;
+        count.classList.toggle('low-balance',next.remaining <= 1);
+      }
+    });
+  });
+  overview.then(a => {
+    if (!current()) return;
+    byId('learner-next').textContent = !a ? 'Расписание временно недоступно' : a.next_lesson
+      ? 'Следующий урок · ' + lessonFormat.format(new Date(a.next_lesson*1000)) : 'Следующий урок пока не назначен';
+    const total = a && a.present+a.missed+a.unmarked;
+    visited.textContent = !a ? '—' : total ? a.present + ' из ' + total : 'Нет занятий';
+    if (total) node(visited.parentNode,'small','Пропущено ' + a.missed + ' · Без отметки ' + a.unmarked);
+  });
+  tasks.then(items => {
+    if (!current()) return;
+    pending.textContent = !items ? '—' : items.length ? items.filter(t => t.submitted_at).length + ' из ' + items.length : 'Нет заданий';
+    work.textContent = !items ? unavailable : items.length ? '' : 'Заданий пока нет';
+    for (const t of items || []) {
+      const row = node(work,'article','','learner-entry');
+      node(row,'strong',t.title);
+      const status = !t.submitted_at ? 'Не сдано' : t.review === 'changes' ? 'На доработке' : t.review ? 'Принято' : 'На проверке';
+      node(row,'span',status,'learner-tag');
+      if (t.instructions) node(row,'p',t.instructions);
+      if (t.feedback) node(row,'p','Комментарий · ' + t.feedback);
     }
   });
-  else ledger.textContent = 'Данные временно недоступны';
-  if (tasks.value) {
-    work.textContent = tasks.value.length ? '' : 'Заданий пока нет';
-    for (const t of tasks.value) line(work,t.title + ' · ' + (!t.submitted_at ? 'Не сдано' : t.review === 'changes' ? 'На доработке' : t.review ? 'Принято' : 'На проверке'));
+  const items = await lessons;
+  if (!current()) return;
+  if (!items) { history.textContent = unavailable; return; }
+  const past = items.filter(l => l.starts*1000 <= Date.now()).sort((x,y) => y.starts-x.starts);
+  history.textContent = past.length ? '' : 'Прошедших занятий пока нет';
+  if (!past.length) return;
+  const filters = node(history,'div','','lesson-filters');
+  const periods = new Set(past.map(l => monthFormat.format(new Date(l.starts*1000))));
+  let period = '';
+  if (periods.size > 1) {
+    const choice = node(filters,'select');
+    choice.setAttribute('aria-label','Месяц занятий');
+    choice.add(new Option('Все месяцы',''));
+    for (const month of periods) choice.add(new Option(month,month));
+    choice.onchange = () => { period = choice.value; renderHistory(); };
   }
-  if (lessons.value) {
-    const past = lessons.value.filter(l => l.starts * 1000 <= Date.now()).sort((x,y) => y.starts-x.starts);
-    history.textContent = past.length ? '' : 'Прошедших занятий пока нет';
-    const notes = new Map((reports.value || []).map(r => [r.lesson_id,r]));
-    for (const l of past) {
+  const list = node(history,'div');
+  let notes = new Map();
+  let selected = '';
+  function renderHistory() {
+    list.replaceChildren();
+    const rows = past.filter(l => (!selected || (l.attendance || 'unknown') === selected)
+      && (!period || monthFormat.format(new Date(l.starts*1000)) === period));
+    for (const l of rows) {
+      const row = node(list,'article','','learner-entry');
+      node(row,'strong',lessonFormat.format(new Date(l.starts*1000)));
+      node(row,'span',attendanceLabels[l.attendance] || 'Без отметки','learner-tag ' + (l.attendance || 'unknown'));
       const r = notes.get(l.id);
-      line(history,[lessonFormat.format(new Date(l.starts*1000)),attendanceLabels[l.attendance] || 'Без отметки',r?.topic,r?.practice && 'Проверить — ' + r.practice].filter(Boolean).join(' · '));
+      if (r?.topic) node(row,'p',r.topic);
+      if (r?.practice) node(row,'p','Проверить · ' + r.practice);
+      if (r?.parent_note) {
+        const details = node(row,'details');
+        node(details,'summary','Комментарий для родителя');
+        node(details,'p',r.parent_note);
+      }
     }
-    if (!reports.value) line(history,'Итоги уроков временно недоступны');
+    if (!rows.length) node(list,'p','Таких занятий пока нет');
+  }
+  for (const [key,label] of [['','Все'],['present','Посетил'],['missed','Пропустил'],['unknown','Без отметки']]) {
+    const filter = button(label,() => {
+      selected = key;
+      for (const el of filters.querySelectorAll('button')) el.setAttribute('aria-pressed',String(el === filter));
+      renderHistory();
+    });
+    filter.setAttribute('aria-pressed',String(!key));
+    filters.append(filter);
+  }
+  renderHistory();
+  const results = await reports;
+  if (!current()) return;
+  if (!results) node(history,'p','Итоги уроков временно недоступны');
+  else {
+    notes = new Map(results.map(r => [r.lesson_id,r]));
+    renderHistory();
   }
 }
 
@@ -1678,9 +1813,11 @@ async function loadDirectory() {
     }
     const contact = button('', () => showLearner(person));
     card.onclick = event => {
-      if (!event.target.closest('button')) showLearner(person);
+      if (!event.target.closest('button')) { contact.focus({preventScroll:true}); showLearner(person); }
     };
     contact.className = 'student-contact';
+    contact.setAttribute('aria-haspopup','dialog');
+    contact.setAttribute('aria-controls','learner');
     contact.setAttribute('aria-label', 'Профиль · ' + person.student_name);
     contact.append(avatar, person.student_name);
     heading.append(contact);
@@ -2038,6 +2175,17 @@ async function checkSiteCode() {
   });
 }
 
+const accountEvents = browserSite && 'BroadcastChannel' in window
+  ? new BroadcastChannel('cadence-account') : null;
+if (accountEvents) {
+  accountEvents.onmessage = () => {
+    if (!byId('sign-out').hidden) {
+      document.body.hidden = true;
+      location.replace('/site');
+    }
+  };
+}
+
 async function openBrowserCabinet() {
   const settings = await request('/site/capabilities');
   siteCanTutor = settings.can_tutor;
@@ -2131,6 +2279,7 @@ for (const [id, endpoint] of [['sign-in-form', 'sign-in'], ['sign-up-form', 'sig
     run(async () => {
       await request('/site/' + endpoint, 'POST', Object.fromEntries(new FormData(form)));
       form.reset();
+      accountEvents?.postMessage('changed');
       await openBrowserCabinet();
       if (id === 'sign-up-form') {
         byId('accept').elements.code.value = '';
@@ -2139,10 +2288,33 @@ for (const [id, endpoint] of [['sign-in-form', 'sign-in'], ['sign-up-form', 'sig
     });
   };
 }
-byId('sign-out').onclick = () => run(async () => {
-  await request('/site/sign-out', 'POST');
-  location.replace('/site');
-});
+byId('end-others').onclick = async event => {
+  if (!confirm('Завершить все сеансы, кроме текущего?')) return;
+  const control = event.currentTarget;
+  const status = byId('session-result');
+  control.disabled = true;
+  status.textContent = 'Завершаем сеансы…';
+  try {
+    const result = await request('/site/sign-out-others', 'POST');
+    status.textContent = result.count ? 'Завершено сеансов — ' + result.count : 'Других сеансов нет.';
+  } catch (error) {
+    status.textContent = 'Не удалось подтвердить выход. ' + error.message;
+  } finally {
+    control.disabled = false;
+  }
+};
+byId('sign-out').onclick = async event => {
+  const control = event.currentTarget;
+  control.disabled = true;
+  try {
+    await request('/site/sign-out', 'POST');
+    accountEvents?.postMessage('changed');
+    location.replace('/site');
+  } catch {
+    control.disabled = false;
+    message('Не удалось выйти. Проверьте соединение и повторите попытку.');
+  }
+};
 
 async function initialize() {
   if (preview || browserSite) document.querySelector('.brand').href = 'welcome.html';
@@ -2177,6 +2349,19 @@ async function initialize() {
 
   if (browserSite) {
     await openBrowserSite();
+    let checking = false;
+    async function checkSession() {
+      if (checking || document.hidden || byId('sign-out').hidden) return;
+      checking = true;
+      try { await request('/site/capabilities'); }
+      catch { /* A temporary network error does not mean the session was revoked. */ }
+      finally { checking = false; }
+    }
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) location.reload();
+    });
+    document.addEventListener('visibilitychange', checkSession);
+    window.setInterval(checkSession, 60000);
     window.addEventListener('focus', updateOpenSchedule);
     window.setInterval(updateOpenSchedule, 15000);
     window.addEventListener('focus', refreshActivityBadge);

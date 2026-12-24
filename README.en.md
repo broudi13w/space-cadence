@@ -1,10 +1,16 @@
-# Space Cadence · 1.1.6
+# Space Cadence · 1.1.7
 
 [Русский](README.md) · **English**
 
 Space Cadence is a workspace for one-to-one tutoring. It covers the day-to-day workflow from booking a lesson to reviewing homework and recording what to do next. Tutors manage lessons and attendance, students work through assignments, and parents follow lessons and receive feedback.
 
-[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.6](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.6)
+[Open the demo](https://broudi13w.github.io/space-cadence/) · [Release 1.1.7](https://github.com/broudi13w/space-cadence/releases/tag/v1.1.7)
+
+## Student profile in 1.1.7
+
+Open **Students → Maria Volkova (Мария Волкова)** in the tutor demo, or use **Профиль ученика** beside the selected student in Schedule. On a phone, open the menu with **•••**.
+
+The summary shows the next lesson, attendance for the last 30 days, submitted homework and the remaining lesson balance. Unmarked lessons have their own count. In the full history, filter by attendance and, when there are multiple months, by month. Use the shortcuts to review homework, record a payment or check which parents are linked. The demo uses sample data and resets when reloaded.
 
 ## Dashboard guide
 
@@ -42,14 +48,14 @@ The demo requires no registration, uses sample data, and resets when you reload.
 | Testing | Python unittest and Playwright for API, role-based access, and browser workflows. |
 | Hosting | GitHub Pages serves the public demo from the website files. |
 
-The source application lives in `tutor-app`. The `space-cadence` folder contains the public build, and `GitHub` holds local documentation and the publishing script. Website changes made in `tutor-app` are synced automatically to the publishing repository.
+The public repository contains the static website, font licenses and documentation. Releases are published manually after testing. The server, private keys and database stay outside this repository.
 
 ## Roadmap
 
 - **Pilot access.** Deploy the backend with individual accounts, invitations, and a shared database. Test the complete workflow across devices.
 - **Telegram Mini App.** Test real account access and delivery of lesson, message, and homework notifications.
 - **Payment tracking.** Extend the bank list and validate the lesson package renewal workflow with tutors and parents.
-- **Student progress.** Explore a history of topics and recommendations to help tutors prepare for the next lesson and parents follow progress.
+- **Student progress.** Add a parent view showing changes in attendance and completed assignments over time.
 
 ## Local setup and feedback
 

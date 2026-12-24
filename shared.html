@@ -8,10 +8,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Общее расписание</title>
   <link rel="stylesheet" href="typography.css">
-  <link rel="stylesheet" href="shared.css?v=116">
+  <link rel="stylesheet" href="shared.css?v=117">
   <script defer src="profile-photo.js"></script>
-  <script defer src="schedule-preview.js?v=116"></script>
-  <script defer src="shared.js?v=116"></script>
+  <script defer src="schedule-preview.js?v=117"></script>
+  <script defer src="shared.js?v=117"></script>
 </head>
 <body>
   <header class="masthead">
@@ -58,8 +58,11 @@
   </nav>
   <dialog id="learner" aria-labelledby="learner-name">
     <div class="row"><button id="learner-close" type="button" autofocus>← Все ученики</button></div>
-    <h2 id="learner-name"></h2>
-    <p id="learner-family"></p>
+    <header class="learner-head">
+      <div id="learner-avatar" aria-hidden="true"></div>
+      <div><h2 id="learner-name"></h2>
+      <p id="learner-next"></p></div>
+    </header>
     <div class="row" id="learner-links"></div>
     <div id="learner-body" aria-live="polite"></div>
   </dialog>
@@ -70,6 +73,16 @@
         <h1 id="page-title">Общее расписание</h1>
       </div>
     </div>
+    <details id="pilot" hidden>
+      <summary>Первый раз здесь? Попробуйте провести урок за 3 шага</summary>
+      <p>Используйте только вымышленные данные. На телефоне меню открывается через •••.</p>
+      <ol>
+        <li>Откройте «Ученики» и выберите Марию Волкову. Сколько занятий осталось?</li>
+        <li>В истории оплат укажите дату, 3 200 ₽ и 4 занятия. Нажмите «Записать оплату».</li>
+        <li>Закройте карточку, выберите роль «Родитель» и откройте «Оплата». При старте с одного занятия вы увидите пять.</li>
+      </ol>
+      <button id="pilot-start" type="button">Открыть список учеников</button>
+    </details>
     <p id="preview-notice" hidden>Демо. Изменения сбросятся при перезагрузке.</p>
     <p id="feedback" role="status">Подключаем расписание…</p>
     <section class="card site-access" id="site-access" hidden aria-labelledby="access-title">
@@ -160,6 +173,12 @@
         <p>Ученик и родитель увидят эти данные, когда в пакете останется одно занятие или меньше.</p>
         <button type="submit">Сохранить реквизиты</button>
       </form>
+      <section id="session-settings" hidden>
+        <h3>Вход на других устройствах</h3>
+        <p>Если вы открывали кабинет на чужом компьютере, завершите остальные сеансы. Здесь вы останетесь в системе.</p>
+        <button id="end-others" type="button">Выйти на других устройствах</button>
+        <p role="status" id="session-result"></p>
+      </section>
       <details class="recovery-settings" id="recovery-settings" hidden>
         <summary>Код для восстановления доступа</summary>
         <form id="recovery-code-form">
@@ -217,7 +236,13 @@
         </section>
       <section class="schedule" id="schedule" aria-labelledby="schedule-section-title">
         <div class="row schedule-heading">
-          <h2 id="schedule-section-title">Занятия</h2>
+          <div class="schedule-person">
+            <h2 id="schedule-section-title">Занятия</h2>
+            <div id="schedule-identity" hidden>
+              <span id="schedule-learner"></span>
+              <button type="button" id="schedule-profile" aria-describedby="schedule-learner" aria-haspopup="dialog" aria-controls="learner">Профиль ученика →</button>
+            </div>
+          </div>
           <div class="row">
             <button type="button" id="jump-to-booking" class="primary" aria-controls="booking" aria-expanded="false" hidden><span aria-hidden="true">+</span> Новое занятие</button>
             <button type="button" id="refresh">Обновить</button>
